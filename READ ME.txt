@@ -1,0 +1,51 @@
+Para iniciar el proyecto es necesario instalar los componentes necesarios como lo son:
+npm install @supabase/supabase-js
+
+npm install react-router-dom
+creación del proyecto con Vite:
+npm create vite@latest GameStore -- --template react
+Estructura proyecto
+src/
+├── config/
+│   └── supabaseClient.js    # Configuración de Supabase
+├── context/
+│   └── AuthContext.jsx      # Contexto de autenticación
+├── pages/
+│   ├── Login.jsx           # Página de inicio de sesión
+│   ├── Login.css
+│   ├── Register.jsx        # Página de registro
+│   ├── Register.css
+│   ├── Home.jsx            # Página principal con productos
+│   ├── Home.css
+│   ├── Cart.jsx            # Carrito de compras
+│   ├── Cart.css
+│   ├── Profile.jsx         # Perfil de usuario y pedidos
+│   ├── Profile.css
+│   ├── AdminPanel.jsx      # Panel de administración (CRUD)
+│   └── AdminPanel.css
+├── App.jsx                 # Configuración de rutas
+└── main.jsx               # Punto de entrada
+Roles
+-Administrador 
+correo: 202311013@tese.edu.mx
+-Usuario
+Correo: 20231111@tese.edu.mx
+Politicas Clave:
+-- Políticas para pedidos
+CREATE POLICY "Usuarios ven sus propios pedidos"
+ON orders FOR SELECT
+USING (auth.uid() = user_id);
+
+CREATE POLICY "Usuarios pueden crear pedidos"
+ON orders FOR INSERT
+WITH CHECK (auth.uid() = user_id);
+
+-- Políticas para items de pedidos
+CREATE POLICY "Usuarios ven items de sus pedidos"
+ON order_items FOR SELECT
+USING (
+  order_id IN (
+    SELECT id FROM orders WHERE user_id = auth.uid()
+  )
+);
+
